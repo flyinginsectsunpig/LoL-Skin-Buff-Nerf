@@ -297,7 +297,7 @@ if not filtered_data.empty:
                 champion = row['Champion']
                 skin_name = row['Changes']
                 skin_name = skin_name.replace('�', ' → ') if isinstance(skin_name, str) else skin_name
-                            html_content += f"<div class='skin-card'><strong>{champion}</strong> - {skin_name}</div>"
+                html_content += f"<div class='skin-card'><strong>{champion}</strong> - {skin_name}</div>"
             
             html_content += "</div>"
             
