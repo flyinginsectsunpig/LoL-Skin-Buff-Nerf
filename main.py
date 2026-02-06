@@ -27,6 +27,7 @@ with col1:
     st.markdown("### 📊 Dashboard Features")
     
     st.markdown("""
+    - **Data Scraper**: Scrape skins, patch history, chronology, pick rates in one place
     - **Patch History**: Track champion buffs, nerfs, and changes across patches
     - **Skin History**: Explore the history of skin releases for champions
     - **Data Analytics**: Dive into trends and statistics from patch and skin data

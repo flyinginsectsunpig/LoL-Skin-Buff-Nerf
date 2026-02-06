@@ -1,0 +1,10 @@
+altair>=5.5.0
+beautifulsoup4>=4.13.3
+chardet>=5.2.0
+numpy>=2.2.3
+pandas>=2.2.3
+plotly>=6.0.0
+requests>=2.32.3
+scikit-learn>=1.6.1
+streamlit>=1.43.1
+trafilatura>=2.0.0

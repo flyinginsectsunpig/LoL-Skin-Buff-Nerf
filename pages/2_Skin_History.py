@@ -118,33 +118,22 @@ with col1:
         skins_by_year['Year'] = pd.to_datetime(skins_by_year['Release Date']).dt.year
         skins_by_year = skins_by_year.groupby('Year').size().reset_index(name='Count')
         skins_by_year = skins_by_year.sort_values('Year', ascending=False)
-    
+
     if not skins_by_year.empty:
-        st.markdown(
-            f"""
-            <div class='stat-card'>
-                <div class='card-title'>Skins by Year</div>
-                <table class='styled-table' style='width:100%'>
-                    <tr>
-                        <th>Year</th>
-                        <th>Count</th>
-                    </tr>
-            """, 
-            unsafe_allow_html=True
-        )
-        
-        for _, row in skins_by_year.head(5).iterrows():
-            st.markdown(
-                f"""
-                <tr>
-                    <td>{row['Year']}</td>
-                    <td>{row['Count']}</td>
-                </tr>
-                """, 
-                unsafe_allow_html=True
+        # Use a container for styling
+        with st.container():
+            st.markdown("<div class='card-title'>Skins by Year</div>", unsafe_allow_html=True)
+            # Use Streamlit's dataframe display instead of HTML table
+            skins_by_year_display = skins_by_year.head(5)
+            st.dataframe(
+                skins_by_year_display,
+                column_config={
+                    "Year": st.column_config.NumberColumn("Year"),
+                    "Count": st.column_config.NumberColumn("Count")
+                },
+                hide_index=True,
+                use_container_width=True
             )
-        
-        st.markdown("</table></div>", unsafe_allow_html=True)
     else:
         st.info("No skin data available for year breakdown")
 
@@ -154,40 +143,29 @@ with col2:
     if not filtered_data.empty:
         skins_by_champion = filtered_data['Champion'].value_counts().reset_index()
         skins_by_champion.columns = ['Champion', 'Count']
-    
+
     if not skins_by_champion.empty:
-        st.markdown(
-            f"""
-            <div class='stat-card'>
-                <div class='card-title'>Top Champions by Skin Count</div>
-                <table class='styled-table' style='width:100%'>
-                    <tr>
-                        <th>Champion</th>
-                        <th>Count</th>
-                    </tr>
-            """, 
-            unsafe_allow_html=True
-        )
-        
-        for _, row in skins_by_champion.head(5).iterrows():
-            st.markdown(
-                f"""
-                <tr>
-                    <td>{row['Champion']}</td>
-                    <td>{row['Count']}</td>
-                </tr>
-                """, 
-                unsafe_allow_html=True
+        # Use a container for styling
+        with st.container():
+            st.markdown("<div class='card-title'>Top Champions by Skin Count</div>", unsafe_allow_html=True)
+            # Use Streamlit's dataframe display instead of HTML table
+            skins_by_champion_display = skins_by_champion.head(5)
+            st.dataframe(
+                skins_by_champion_display,
+                column_config={
+                    "Champion": st.column_config.TextColumn("Champion"),
+                    "Count": st.column_config.NumberColumn("Count")
+                },
+                hide_index=True,
+                use_container_width=True
             )
-        
-        st.markdown("</table></div>", unsafe_allow_html=True)
     else:
         st.info("No skin data available for champion breakdown")
 
 with col3:
     # Get skin stats
     skin_stats = utils.get_skin_stats(filtered_data)
-    
+
     st.markdown(
         f"""
         <div class='stat-card'>
@@ -208,22 +186,22 @@ st.markdown("## Skin Release Timeline")
 if not filtered_data.empty:
     # Sort by release date (most recent first)
     sorted_data = filtered_data.sort_values('Release Date', ascending=False)
-    
+
     # Display timeline visualization
     tab1, tab2 = st.tabs(["Monthly Releases", "Champion Skin Timeline"])
-    
+
     with tab1:
         fig = utils.create_monthly_skin_releases_chart(sorted_data)
         if fig:
             st.plotly_chart(fig, use_container_width=True)
         else:
             st.info("No data available for monthly releases visualization")
-    
+
     with tab2:
         if champion_filter != 'All':
             # Single champion timeline
             champion_skins = sorted_data[sorted_data['Champion'] == champion_filter].sort_values('Release Date')
-            
+
             if not champion_skins.empty:
                 fig = px.scatter(
                     champion_skins,
@@ -234,9 +212,9 @@ if not filtered_data.empty:
                     labels={'Release Date': 'Release Date'},
                     height=300
                 )
-                
+
                 fig.update_traces(marker=dict(size=12, line=dict(width=1, color='DarkSlateGrey')))
-                
+
                 fig.update_layout(
                     xaxis=dict(title='Release Date'),
                     yaxis=dict(title=''),
@@ -247,7 +225,7 @@ if not filtered_data.empty:
                     font=dict(color="white"),
                     showlegend=False
                 )
-                
+
                 st.plotly_chart(fig, use_container_width=True)
             else:
                 st.info(f"No skin timeline data available for {champion_filter}")
@@ -258,39 +236,39 @@ if not filtered_data.empty:
                 st.plotly_chart(fig, use_container_width=True)
             else:
                 st.info("No data available for skin timeline visualization")
-    
+
     # Separate skins with and without release dates
     skins_with_dates = sorted_data[~pd.isna(sorted_data['Release Date'])].copy()
     skins_without_dates = sorted_data[pd.isna(sorted_data['Release Date'])].copy()
-    
+
     # Group by year and month for display (for skins with dates)
     if not skins_with_dates.empty:
         skins_with_dates['Year-Month'] = pd.to_datetime(skins_with_dates['Release Date']).dt.strftime('%Y-%m')
         year_months = sorted(skins_with_dates['Year-Month'].unique(), reverse=True)
     else:
         year_months = []
-    
+
     st.markdown("## Skin Release History")
-    
+
     # Helper function to display skins for a specific month
     def display_month_skins(month_data, year_month):
         # Get month and year
         first_date = pd.to_datetime(month_data['Release Date'].iloc[0])
         month_year_str = first_date.strftime('%B %Y')
-        
+
         # Group data by release date
         release_dates = sorted(month_data['Release Date'].unique(), reverse=True)
-        
+
         # Build content for each date
         for date in release_dates:
             date_data = month_data[month_data['Release Date'] == date]
             date_str = pd.to_datetime(date).strftime('%B %d, %Y')
-            
+
             st.markdown(f"### {date_str}")
-            
+
             # Batch display of skins using a single HTML block
             html_content = "<div class='skin-grid'>"
-            
+
             # Create an HTML grid layout manually instead of using Streamlit columns
             # This reduces the number of Streamlit component renders
             for i, (_, row) in enumerate(date_data.iterrows()):
@@ -298,62 +276,44 @@ if not filtered_data.empty:
                 skin_name = row['Changes']
                 skin_name = skin_name.replace('�', ' → ') if isinstance(skin_name, str) else skin_name
                 html_content += f"<div class='skin-card'><strong>{champion}</strong> - {skin_name}</div>"
-            
+
             html_content += "</div>"
-            
+
             # Display all skins for this date in a single markdown call
             st.markdown(html_content, unsafe_allow_html=True)
             st.markdown("---")
-    
+
     # Create month expanders all at once first
     month_expanders = {}
     for year_month in year_months:
         month_data = skins_with_dates[skins_with_dates['Year-Month'] == year_month]
-        
+
         # Get month and year
         first_date = pd.to_datetime(month_data['Release Date'].iloc[0])
         month_year_str = first_date.strftime('%B %Y')
-        
+
         # Create expandable section for each month
         month_expanders[year_month] = st.expander(
             f"{month_year_str} ({len(month_data)} skins)", 
             expanded=(len(year_months) == 1)
         )
-    
+
     # Then, populate the expanded ones with content
     for year_month, expander in month_expanders.items():
         with expander:
             month_data = skins_with_dates[skins_with_dates['Year-Month'] == year_month]
             display_month_skins(month_data, year_month)
-    
+
     # Display skins with no release dates in a separate section
     if not skins_without_dates.empty:
         st.markdown("### Upcoming/Unknown Release Date Skins")
         st.markdown(f"*{len(skins_without_dates)} skins with no release date information*")
-        
+
         # Batch display skins using a single HTML block for better performance
         html_content = "<div class='skin-grid'>"
-        
+
         # Create an HTML grid layout manually
         for i, (_, row) in enumerate(skins_without_dates.iterrows()):
             champion = row['Champion']
             skin_name = row['Changes']
-            html_content += f"<div class='skin-card upcoming-skin'><strong>{champion}</strong> - {skin_name}<p><em>Release date not available</em></p></div>"
-        
-        html_content += "</div>"
-        
-        # Display all upcoming skins in a single markdown call
-        st.markdown(html_content, unsafe_allow_html=True)
-else:
-    st.info("No skins found with the current filters. Try adjusting your filters to see more results.")
-
-# Footer
-st.markdown(
-    """
-    <div class='footer'>
-        <p>League of Legends Tracker | Data last updated: 2025-03-05</p>
-        <p>Disclaimer: This is an unofficial fan project. League of Legends is a registered trademark of Riot Games, Inc.</p>
-    </div>
-    """,
-    unsafe_allow_html=True
-)
+            html_content += f"<div class='skin-card upcoming-skin'><strong>{champion}</strong> - {skin_name}</div>"

@@ -102,9 +102,15 @@ def scrape_champion_pickrates():
                 print(f"Error processing lane URL {lane_url}: {e}")
                 continue
         
-        # Save to CSV
+        # Save to CSV (prefer data/ folder)
         df = pd.DataFrame(champion_data)
-        df.to_csv("attached_assets/champion_pickrates.csv", index=False)
+        import os
+        data_path = os.path.join(os.path.dirname(__file__), "data", "champion_pickrates.csv")
+        assets_path = os.path.join(os.path.dirname(__file__), "attached_assets", "champion_pickrates.csv")
+        os.makedirs(os.path.dirname(data_path), exist_ok=True)
+        df.to_csv(data_path, index=False)
+        if os.path.exists(os.path.dirname(assets_path)):
+            df.to_csv(assets_path, index=False)
         
         print(f"Successfully scraped pick rates for {len(champion_data)} champions and saved to champion_pickrates.csv")
         return True

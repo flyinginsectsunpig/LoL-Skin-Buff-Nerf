@@ -49,9 +49,10 @@ change_type_filter = st.sidebar.selectbox("Change Type", change_types)
 versions = patch_data.sort_values('version_num', ascending=False)['version'].unique()
 version_filter = st.sidebar.selectbox("Patch Version", ['All'] + list(versions))
 
-# Date range filter
+# Date range filter - allow up to today for latest patches
 min_date = pd.to_datetime(patch_data['date']).min().date() if not pd.isna(patch_data['date']).all() else datetime.date(2020, 1, 1)
-max_date = pd.to_datetime(patch_data['date']).max().date() if not pd.isna(patch_data['date']).all() else datetime.date.today()
+max_date_in_data = pd.to_datetime(patch_data['date']).max().date() if not pd.isna(patch_data['date']).all() else datetime.date.today()
+max_date = max(max_date_in_data, datetime.date.today())  # Allow selecting up to today
 
 date_range = st.sidebar.date_input(
     "Date Range",

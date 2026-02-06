@@ -4,11 +4,19 @@ import plotly.express as px
 import plotly.graph_objects as go
 import altair as alt
 import numpy as np
+import os
 from datetime import datetime
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
 from sklearn.model_selection import train_test_split
+
+def _data_path(filename):
+    """Get path to data file, preferring data/ folder."""
+    base = os.path.dirname(os.path.abspath(__file__))
+    data_path = os.path.join(base, 'data', filename)
+    legacy_path = os.path.join(base, 'attached_assets', filename)
+    return data_path if os.path.exists(data_path) else legacy_path
 
 # Cache the data loading functions to improve performance
 @st.cache_data
@@ -17,7 +25,8 @@ def load_patch_data():
     Load and preprocess the patch history data
     """
     try:
-        df = pd.read_csv('attached_assets/processed_lol_patch_history.csv')
+        path = _data_path('processed_lol_patch_history.csv')
+        df = pd.read_csv(path)
 
         # Handle potential missing values
         df = df.fillna('')
@@ -69,7 +78,8 @@ def load_skin_data():
     Load and preprocess the skin history data
     """
     try:
-        df = pd.read_csv('attached_assets/league_data.csv')
+        path = _data_path('league_data.csv')
+        df = pd.read_csv(path)
 
         # Handle potential missing values
         df = df.fillna('')
@@ -88,7 +98,8 @@ def load_champion_roles():
     Load champion role data from CSV
     """
     try:
-        df = pd.read_csv('attached_assets/champion_roles.csv')
+        path = _data_path('champion_roles.csv')
+        df = pd.read_csv(path)
 
         # Handle potential missing values
         df = df.fillna('')
@@ -104,7 +115,8 @@ def load_champion_pickrates():
     Load champion pick rate data from CSV
     """
     try:
-        df = pd.read_csv('attached_assets/champion_pickrates.csv')
+        path = _data_path('champion_pickrates.csv')
+        df = pd.read_csv(path)
 
         # Handle potential missing values
         df = df.fillna(0)
